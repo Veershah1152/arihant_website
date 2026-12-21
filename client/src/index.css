@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #faf7f2;
+    color: #1f1b17;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-emeraldDark px-6 py-3 text-sm font-semibold tracking-wide text-ivory transition-all duration-300 hover:bg-emeraldSoft hover:shadow-elevated active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-emeraldDeep transition-all duration-300 hover:bg-goldLight hover:shadow-gold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-emeraldDark/25 bg-transparent px-6 py-3 text-sm font-semibold tracking-wide text-emeraldDark transition-all duration-300 hover:border-emeraldDark hover:bg-emeraldDark hover:text-ivory active:scale-[0.98];
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-sand bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 transition;
+  }
+
+  .card-luxury {
+    @apply rounded-[14px] border border-sand/80 bg-white shadow-soft transition-all duration-300;
+  }
+
+  .badge-eyebrow {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDark;
+  }
+
+  .section-container {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f3ede3;
+}
+::-webkit-scrollbar-thumb {
+  background: #c8beae;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b89352;
+}
+
+/* Print layout for GST Invoices & Packing Slips */
+@media print {
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
