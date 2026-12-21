@@ -8,63 +8,78 @@
   }
 
   body {
-    background-color: #faf7f2;
-    color: #1f1b17;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    background-color: #fcfcfa;
+    color: #191c1a;
+    font-family: 'Lato', system-ui, -apple-system, sans-serif;
   }
 
   h1,
   h2,
   h3,
   .font-editorial {
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-emeraldDark px-6 py-3 text-sm font-semibold tracking-wide text-ivory transition-all duration-300 hover:bg-emeraldSoft hover:shadow-elevated active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded bg-light-primary px-6 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-emeraldDeep transition-all duration-300 hover:bg-goldLight hover:shadow-gold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded bg-accent px-6 py-3 font-label text-label-lg text-light-inverse-surface transition-colors duration-state-change ease-state-change hover:bg-light-secondary hover:text-light-on-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-emeraldDark/25 bg-transparent px-6 py-3 text-sm font-semibold tracking-wide text-emeraldDark transition-all duration-300 hover:border-emeraldDark hover:bg-emeraldDark hover:text-ivory active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded border border-light-primary bg-light-surface-container-lowest px-6 py-3 font-label text-label-lg text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-sand bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 transition;
+    @apply w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary transition-colors duration-state-change;
   }
 
   .card-luxury {
-    @apply rounded-[14px] border border-sand/80 bg-white shadow-soft transition-all duration-300;
+    @apply rounded-md border border-light-outline-variant bg-light-surface-container-lowest transition-shadow duration-state-change;
   }
 
   .badge-eyebrow {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDark;
+    @apply inline-flex items-center gap-1.5 rounded-sm bg-light-secondary-container px-2.5 py-1 font-label text-label-sm uppercase tracking-widest text-light-on-secondary-container;
+  }
+
+  .badge-status-emerald {
+    @apply inline-flex items-center gap-1 rounded-sm bg-light-primary-container px-2.5 py-1 font-label text-label-sm uppercase tracking-wider text-light-on-primary-container;
   }
 
   .section-container {
-    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto max-w-[1280px] px-4 lg:px-8;
   }
 }
 
-/* Refined scrollbars */
+/* Refined minimal scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f3ede3;
+  background: #f2f1ec;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c8beae;
-  border-radius: 999px;
+  background: #d5d9d4;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b89352;
+  background: #805600;
 }
 
 /* Print layout for GST Invoices & Packing Slips */

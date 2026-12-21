@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X, ArrowRight, Sparkles } from 'lucide-react';
+import { Search, X, ArrowRight } from 'lucide-react';
 import api, { formatINR } from '../lib/api';
 import { useStore } from '../context/AppContext';
 import SafeImage from './SafeImage';
@@ -16,7 +16,7 @@ export default function SearchOverlay() {
 
   useEffect(() => {
     if (isSearchOpen) {
-      setTimeout(() => inputRef.current?.focus(), 80);
+      setTimeout(() => inputRef.current?.focus(), 60);
     } else {
       setQuery('');
       setResults([]);
@@ -38,7 +38,7 @@ export default function SearchOverlay() {
       } finally {
         setLoading(false);
       }
-    }, 260);
+    }, 240);
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -49,7 +49,7 @@ export default function SearchOverlay() {
     navigate(`/shop?search=${encodeURIComponent(query.trim())}`);
   };
 
-  const quickTerms = ['Diwali', 'Monogram', 'Corporate', 'Wedding', 'Birthday', 'Leather', 'Hamper'];
+  const quickTerms = ['Birthday', 'Anniversary', 'Monogram', 'Diwali', 'Corporate', 'Hamper', 'Brass'];
 
   return (
     <AnimatePresence>
@@ -58,46 +58,52 @@ export default function SearchOverlay() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="no-print fixed inset-0 z-[70] bg-emeraldDeep/65 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 px-4"
+          transition={{ duration: 0.18 }}
+          className="no-print fixed inset-0 z-[70] bg-light-inverse-surface/60 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4"
           onClick={() => setIsSearchOpen(false)}
         >
           <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -15, scale: 0.98 }}
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-3xl border border-sand bg-ivory shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-md border border-light-outline-variant bg-light-surface-bright shadow-elevated overflow-hidden"
           >
-            <form onSubmit={handleSubmit} className="flex items-center gap-3 px-5 py-4 border-b border-sand bg-white">
-              <Search className="h-5 w-5 text-goldDark shrink-0" />
+            <form
+              onSubmit={handleSubmit}
+              className="flex items-center gap-3 px-5 py-4 border-b border-light-outline-variant"
+            >
+              <Search className="h-5 w-5 text-light-primary shrink-0" strokeWidth={1.75} />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search birthday gifts, brass hampers, monogram journals..."
-                className="flex-1 bg-transparent text-base text-ink placeholder:text-muted/60 focus:outline-none"
+                className="flex-1 bg-transparent font-body text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
-                className="rounded-full p-1.5 text-muted hover:bg-cream"
+                className="w-9 h-9 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container"
+                aria-label="Close search"
               >
                 <X className="h-5 w-5" />
               </button>
             </form>
 
-            <div className="p-5 max-h-[60vh] overflow-y-auto">
+            <div className="p-5 max-h-[60vh] overflow-y-auto bg-light-surface">
               {!query.trim() ? (
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDark mb-3 flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" /> Popular Searches
+                  <p className="font-label text-label-sm uppercase tracking-widest text-light-secondary mb-3">
+                    Popular Searches
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {quickTerms.map((term) => (
                       <button
                         key={term}
                         onClick={() => setQuery(term)}
-                        className="rounded-full border border-sand bg-white px-4 py-1.5 text-xs font-medium text-emeraldDark hover:border-gold hover:bg-gold/10 transition"
+                        className="rounded border border-light-outline-variant bg-light-surface-bright px-3.5 py-1.5 font-body text-body-sm text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors"
                       >
                         {term}
                       </button>
@@ -105,9 +111,11 @@ export default function SearchOverlay() {
                   </div>
                 </div>
               ) : loading ? (
-                <p className="text-sm text-muted text-center py-8">Searching Arihant collections...</p>
+                <p className="font-body text-body-md text-light-on-surface-variant text-center py-8">
+                  Searching Arihant collections...
+                </p>
               ) : results.length === 0 ? (
-                <p className="text-sm text-muted text-center py-8">
+                <p className="font-body text-body-md text-light-on-surface-variant text-center py-8">
                   No gifts matched “{query}”. Try searching for hampers, brass, or corporate.
                 </p>
               ) : (
@@ -117,29 +125,32 @@ export default function SearchOverlay() {
                       key={product._id}
                       to={`/product/${product.slug}`}
                       onClick={() => setIsSearchOpen(false)}
-                      className="flex items-center gap-4 rounded-2xl p-2.5 hover:bg-white transition border border-transparent hover:border-sand"
+                      className="flex items-center gap-4 rounded border border-transparent hover:border-light-outline-variant hover:bg-light-surface-bright p-2.5 transition-colors"
                     >
                       <SafeImage
                         src={product.images?.[0]?.url}
                         alt={product.name}
-                        className="h-14 w-14 rounded-xl object-cover bg-cream shrink-0"
+                        className="h-14 w-14 rounded object-cover bg-light-surface-container shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-emeraldDeep truncate">
+                        <p className="font-title text-title-sm text-light-on-surface truncate">
                           {product.name}
                         </p>
-                        <p className="text-xs text-muted truncate">{product.category?.name}</p>
+                        <p className="font-body text-body-sm text-light-on-surface-variant truncate">
+                          {product.category?.name}
+                        </p>
                       </div>
-                      <span className="text-sm font-bold text-emeraldDeep shrink-0">
+                      <span className="font-title text-title-sm text-light-primary tabular-nums shrink-0">
                         {formatINR(product.price)}
                       </span>
                     </Link>
                   ))}
                   <button
                     onClick={handleSubmit}
-                    className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emeraldDark py-2.5 text-xs font-semibold text-ivory hover:bg-emeraldSoft transition"
+                    className="btn-primary w-full mt-2 py-2.5"
                   >
-                    See all results for “{query}” <ArrowRight className="h-3.5 w-3.5" />
+                    <span>See all results for “{query}”</span>
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               )}

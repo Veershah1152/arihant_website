@@ -22,29 +22,29 @@ export default function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsCartOpen(false)}
-            className="no-print fixed inset-0 z-50 bg-emeraldDeep/55 backdrop-blur-sm"
+            className="no-print fixed inset-0 z-50 bg-light-inverse-surface/55 backdrop-blur-sm"
           />
           <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="no-print fixed inset-y-0 right-0 z-50 w-full max-w-md bg-ivory shadow-2xl flex flex-col"
+            transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+            className="no-print fixed inset-y-0 right-0 z-50 w-full max-w-md bg-light-surface border-l border-light-outline-variant shadow-elevated flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-sand bg-white">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-light-outline-variant bg-light-surface-bright">
               <div className="flex items-center gap-2.5">
-                <ShoppingBag className="h-5 w-5 text-goldDark" />
-                <h3 className="font-serif text-2xl font-semibold text-emeraldDeep">
+                <ShoppingBag className="h-5 w-5 text-light-primary" strokeWidth={1.75} />
+                <h3 className="font-headline text-headline-sm text-light-on-surface">
                   Your Gift Bag
                 </h3>
-                <span className="rounded-full bg-cream px-2 py-0.5 text-xs font-semibold text-muted">
+                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">
                   {cart?.itemCount || 0}
                 </span>
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
-                className="rounded-full p-2 text-muted hover:bg-cream hover:text-ink transition"
+                className="w-9 h-9 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container transition-colors"
                 aria-label="Close bag"
               >
                 <X className="h-5 w-5" />
@@ -53,21 +53,21 @@ export default function CartDrawer() {
 
             {/* Free shipping meter */}
             {cart?.items?.length > 0 && (
-              <div className="px-6 py-3 bg-emeraldDeep text-ivory text-xs">
-                <p className="flex items-center gap-1.5 mb-1.5 font-medium">
-                  <Sparkles className="h-3.5 w-3.5 text-goldLight" />
+              <div className="px-6 py-3 bg-light-primary-container text-light-on-primary-container border-b border-light-outline-variant">
+                <p className="flex items-center gap-1.5 mb-1.5 font-body text-body-sm font-bold">
+                  <Sparkles className="h-3.5 w-3.5 text-light-primary shrink-0" />
                   {remaining === 0 ? (
-                    <span>Unlocked! Complimentary insured shipping across India.</span>
+                    <span>Complimentary silk ribbon wrap &amp; insured shipping unlocked.</span>
                   ) : (
                     <span>
-                      Add <strong className="text-goldLight">{formatINR(remaining)}</strong> more for
+                      Add <span className="tabular-nums">{formatINR(remaining)}</span> more for
                       complimentary shipping
                     </span>
                   )}
                 </p>
-                <div className="h-1.5 rounded-full bg-ivory/15 overflow-hidden">
+                <div className="h-1.5 rounded-sm bg-light-surface-bright overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-gold to-goldLight transition-all duration-500"
+                    className="h-full bg-light-primary transition-all duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -75,36 +75,36 @@ export default function CartDrawer() {
             )}
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-3">
               {!cart?.items?.length ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-12">
-                  <div className="h-16 w-16 rounded-full bg-cream flex items-center justify-center mb-4">
-                    <Gift className="h-8 w-8 text-goldDark" />
+                  <div className="w-14 h-14 rounded-full bg-light-surface-container flex items-center justify-center mb-4">
+                    <Gift className="h-7 w-7 text-light-primary" strokeWidth={1.6} />
                   </div>
-                  <h4 className="font-serif text-2xl font-semibold text-emeraldDeep mb-2">
-                    Your bag is awaiting something thoughtful
+                  <h4 className="font-headline text-headline-sm text-light-on-surface mb-2">
+                    Your gift bag is empty
                   </h4>
-                  <p className="text-sm text-muted max-w-xs mb-6">
-                    Explore our curated hampers, personalized leatherware, and heirloom festive boxes.
+                  <p className="font-body text-body-md text-light-on-surface-variant max-w-xs mb-6">
+                    Explore handcrafted hampers, monogrammed leatherware, and heirloom keepsakes.
                   </p>
                   <Link
                     to="/shop"
                     onClick={() => setIsCartOpen(false)}
                     className="btn-primary"
                   >
-                    Explore Collections
+                    Shop Collections
                   </Link>
                 </div>
               ) : (
                 cart.items.map((item) => (
                   <div
                     key={item._id}
-                    className="flex gap-4 rounded-2xl border border-sand bg-white p-3.5 shadow-soft"
+                    className="flex gap-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3.5"
                   >
                     <Link
                       to={`/product/${item.product?.slug}`}
                       onClick={() => setIsCartOpen(false)}
-                      className="h-20 w-20 rounded-xl overflow-hidden bg-cream shrink-0"
+                      className="h-20 w-20 rounded overflow-hidden bg-light-surface-container shrink-0"
                     >
                       <SafeImage
                         src={item.product?.images?.[0]?.url}
@@ -117,13 +117,13 @@ export default function CartDrawer() {
                         <Link
                           to={`/product/${item.product?.slug}`}
                           onClick={() => setIsCartOpen(false)}
-                          className="text-sm font-semibold text-ink hover:text-emeraldDark line-clamp-2 leading-snug"
+                          className="font-title text-title-sm text-light-on-surface hover:text-light-primary line-clamp-2"
                         >
                           {item.product?.name}
                         </Link>
                         <button
                           onClick={() => removeCartItem(item._id)}
-                          className="text-muted/70 hover:text-rose-600 transition p-0.5 shrink-0"
+                          className="text-light-on-surface-variant hover:text-light-error transition-colors shrink-0"
                           aria-label="Remove item"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -131,53 +131,42 @@ export default function CartDrawer() {
                       </div>
 
                       {item.variantLabel && (
-                        <p className="text-[11px] text-muted mt-0.5">{item.variantLabel}</p>
+                        <p className="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+                          {item.variantLabel}
+                        </p>
                       )}
                       {item.giftPackaging?.name && item.packagingPrice > 0 && (
-                        <p className="text-[11px] text-goldDark mt-0.5">
+                        <p className="font-body text-body-sm text-light-secondary mt-0.5 tabular-nums">
                           + {item.giftPackaging.name} ({formatINR(item.packagingPrice)})
                         </p>
                       )}
-                      {Object.entries(item.customizationData || {}).filter(([, v]) => v).length >
-                        0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1">
-                          {Object.entries(item.customizationData)
-                            .filter(([, v]) => v)
-                            .map(([k, v]) => (
-                              <span
-                                key={k}
-                                className="inline-block rounded-md bg-cream px-1.5 py-0.5 text-[10px] font-medium text-emeraldDark"
-                              >
-                                {String(v)}
-                              </span>
-                            ))}
-                        </div>
-                      )}
                       {item.giftMessage && (
-                        <p className="text-[11px] italic text-muted mt-1 line-clamp-1">
+                        <p className="font-body text-body-sm italic text-light-on-surface-variant mt-1 line-clamp-1">
                           “{item.giftMessage}”
                         </p>
                       )}
 
                       <div className="mt-3 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-full border border-sand bg-ivory">
+                        <div className="inline-flex items-center rounded border border-light-outline-variant bg-light-surface-bright">
                           <button
                             onClick={() => updateCartItemQty(item._id, item.quantity - 1)}
-                            className="p-1.5 hover:text-emeraldDark"
+                            className="p-1.5 hover:bg-light-surface-container"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
-                          <span className="px-2.5 text-xs font-semibold">{item.quantity}</span>
+                          <span className="px-2.5 font-label text-label-md tabular-nums">
+                            {item.quantity}
+                          </span>
                           <button
                             onClick={() => updateCartItemQty(item._id, item.quantity + 1)}
-                            className="p-1.5 hover:text-emeraldDark"
+                            className="p-1.5 hover:bg-light-surface-container"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
-                        <span className="text-sm font-bold text-emeraldDeep">
+                        <span className="font-title text-title-sm text-light-primary tabular-nums">
                           {formatINR(item.lineTotal)}
                         </span>
                       </div>
@@ -189,28 +178,31 @@ export default function CartDrawer() {
 
             {/* Footer */}
             {cart?.items?.length > 0 && (
-              <div className="border-t border-sand bg-white p-6 space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted">Subtotal (Inclusive of GST)</span>
-                  <span className="font-serif text-2xl font-bold text-emeraldDeep">
+              <div className="border-t border-light-outline-variant bg-light-surface-bright p-6 space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-body text-body-md text-light-on-surface-variant">
+                    Subtotal (Inclusive of GST)
+                  </span>
+                  <span className="font-headline text-headline-sm text-light-primary tabular-nums">
                     {formatINR(cart.subtotal)}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted">
-                  Coupons, gift recipient note & delivery speed selected at checkout.
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  Coupons, surprise gift slip option &amp; delivery speed chosen at checkout.
                 </p>
                 <div className="grid grid-cols-1 gap-2 pt-1">
                   <Link
                     to="/checkout"
                     onClick={() => setIsCartOpen(false)}
-                    className="btn-gold w-full"
+                    className="btn-primary w-full"
                   >
-                    Proceed to Checkout <ArrowRight className="h-4 w-4" />
+                    <span>Proceed to Checkout</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     to="/cart"
                     onClick={() => setIsCartOpen(false)}
-                    className="btn-outline w-full py-2.5 text-xs"
+                    className="btn-outline w-full py-2.5"
                   >
                     View Full Bag
                   </Link>

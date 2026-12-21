@@ -4,7 +4,7 @@ const settingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'site_settings', unique: true },
     storeName: { type: String, default: 'Arihant' },
-    tagline: { type: String, default: 'Curated Luxury Gifting & Personalized Keepsakes' },
+    tagline: { type: String, default: 'Atelier of Thoughtful Gifting' },
     logoUrl: { type: String, default: '' },
     email: { type: String, default: 'concierge@arihantgifts.com' },
     phone: { type: String, default: '+91 98200 12345' },
@@ -20,12 +20,12 @@ const settingsSchema = new mongoose.Schema(
     announcementEnabled: { type: Boolean, default: true },
     heroAnnouncementText: {
       type: String,
-      default: 'Complimentary Signature Gift Wrapping & Free Pan-India Shipping on orders above ₹1,999  ·  Use code ARIHANT10 for 10% off your first gift',
+      default: 'Complimentary Silk Ribbon Wrapping & Wax-Sealed Gift Note on Orders Above ₹1,999 • Pan-India Express Delivery',
     },
     footerAboutText: {
       type: String,
       default:
-        'Arihant curates thoughtful, heirloom-quality gifts for every milestone — crafted with artisanal care, bespoke personalization, and timeless presentation.',
+        'A modern Indian gifting atelier crafting thoughtful keepsakes, personalized hampers, and celebratory experiences for life’s defining moments.',
     },
     invoicePrefix: { type: String, default: 'ARI-INV' },
     taxEnabled: { type: Boolean, default: true },

@@ -1,566 +1,621 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
-  ChevronLeft,
   ChevronRight,
+  ArrowUpRight,
+  PenLine,
+  BadgeCheck,
   Gift,
-  Sparkles,
-  Truck,
-  ShieldCheck,
+  Clock,
   Award,
+  Truck,
+  Sparkles,
   Star,
-  PenTool,
-  Briefcase,
-  Crown,
 } from 'lucide-react';
-import api, { formatDate } from '../lib/api';
-import { useStore } from '../context/AppContext';
+import api from '../lib/api';
+import { useStore, useToast } from '../context/AppContext';
 import ProductCard from '../components/ProductCard';
 import SafeImage from '../components/SafeImage';
 
+const FALLBACK_CATEGORIES = [
+  { _id: 'c1', name: 'Birthday Gifts', slug: 'birthday-gifts', image: '/images/cat-hampers.jpg', productCount: 48 },
+  { _id: 'c2', name: 'Anniversary Gifts', slug: 'anniversary-gifts', image: '/images/hero-wedding.jpg', productCount: 36 },
+  { _id: 'c3', name: 'Personalized Gifts', slug: 'personalized-gifts', image: '/images/prod-leather-set.jpg', productCount: 28 },
+  { _id: 'c4', name: 'Corporate Gifts', slug: 'corporate-gifts', image: '/images/hero-corporate.jpg', productCount: 24 },
+  { _id: 'c5', name: 'Wedding Gifts', slug: 'wedding-gifts', image: '/images/hero-wedding.jpg', productCount: 32 },
+  { _id: 'c6', name: 'Festival Gifts', slug: 'festival-gifts', image: '/images/cat-festival.jpg', productCount: 40 },
+  { _id: 'c7', name: 'Gift Hampers', slug: 'gift-hampers', image: '/images/cat-hampers.jpg', productCount: 30 },
+  { _id: 'c8', name: 'Home Decor Gifts', slug: 'home-decor-gifts', image: '/images/hero-main.jpg', productCount: 22 },
+];
+
+const FALLBACK_GALLERY = [
+  { _id: 'g1', title: 'Signature Keepsake Box', image: '/images/hero-main.jpg', productLink: '/shop' },
+  { _id: 'g2', title: 'Artisan Gourmet Hamper', image: '/images/cat-hampers.jpg', productLink: '/shop?category=gift-hampers' },
+  { _id: 'g3', title: 'Wedding Trousseau Suite', image: '/images/hero-wedding.jpg', productLink: '/shop?category=wedding-gifts' },
+  { _id: 'g4', title: 'Festive Brass & Dry Fruits', image: '/images/cat-festival.jpg', productLink: '/shop?category=festival-gifts' },
+  { _id: 'g5', title: 'Executive Corporate Vault', image: '/images/hero-corporate.jpg', productLink: '/shop?category=corporate-gifts' },
+  { _id: 'g6', title: 'Monogrammed Desk Set', image: '/images/prod-leather-set.jpg', productLink: '/shop?category=personalized-gifts' },
+];
+
 export default function HomePage() {
   const { categories } = useStore();
-  const [heroBanners, setHeroBanners] = useState([]);
-  const [midBanner, setMidBanner] = useState(null);
+  const { showToast } = useToast();
+  const [heroBanner, setHeroBanner] = useState(null);
   const [bestsellers, setBestsellers] = useState([]);
-  const [newArrivals, setNewArrivals] = useState([]);
-  const [posts, setPosts] = useState([]);
   const [gallery, setGallery] = useState([]);
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [email, setEmail] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
 
   useEffect(() => {
     const loadHome = async () => {
       try {
-        const [bannerRes, bestRes, newRes, blogRes, galRes] = await Promise.all([
-          api.get('/banners'),
-          api.get('/products', { params: { bestseller: 'true', limit: 8 } }),
-          api.get('/products', { params: { newArrival: 'true', limit: 4 } }),
-          api.get('/blogs', { params: { limit: 3 } }),
+        const [bannerRes, bestRes, galRes] = await Promise.all([
+          api.get('/banners', { params: { placement: 'hero' } }),
+          api.get('/products', { params: { bestseller: 'true', limit: 4 } }),
           api.get('/gallery'),
         ]);
-        const allBanners = bannerRes.data.banners || [];
-        setHeroBanners(allBanners.filter((b) => b.placement === 'hero'));
-        setMidBanner(allBanners.find((b) => b.placement === 'mid_promo') || null);
+        const heroList = bannerRes.data.banners || [];
+        if (heroList[0]) setHeroBanner(heroList[0]);
         setBestsellers(bestRes.data.products || []);
-        setNewArrivals(newRes.data.products || []);
-        setPosts(blogRes.data.posts || []);
         setGallery((galRes.data.items || []).slice(0, 6));
       } catch {
-        // handled silently
+        // Keep graceful fallback content
       }
     };
     loadHome();
   }, []);
 
-  useEffect(() => {
-    if (heroBanners.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % heroBanners.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, [heroBanners.length]);
+  const displayCats = (categories?.length ? categories : FALLBACK_CATEGORIES).slice(0, 8);
+  const displayGallery = gallery.length ? gallery : FALLBACK_GALLERY;
 
-  const currentBanner = heroBanners[activeSlide] || {
-    eyebrow: 'Arihant Gifting House',
-    title: 'Gifts That Become\nTimeless Keepsakes',
-    subtitle:
-      'Curated luxury hampers, personalized leatherware, and heirloom brassware delivered across India.',
-    image: '/images/hero-main.jpg',
-    ctaText: 'Explore Collections',
-    ctaLink: '/shop',
-    secondaryCtaText: 'Personalize a Gift',
-    secondaryCtaLink: '/shop?customizable=true',
-  };
+  const occasions = [
+    {
+      title: 'Birthdays',
+      subtitle: 'Joyful surprises',
+      image: '/images/cat-hampers.jpg',
+      to: '/shop?category=birthday-gifts',
+    },
+    {
+      title: 'Anniversaries',
+      subtitle: 'Timeless keepsakes',
+      image: '/images/hero-wedding.jpg',
+      to: '/shop?category=anniversary-gifts',
+    },
+    {
+      title: 'Weddings',
+      subtitle: 'Trousseau & favours',
+      image: '/images/hero-main.jpg',
+      to: '/shop?category=wedding-gifts',
+    },
+    {
+      title: 'Festivals',
+      subtitle: 'Festive radiance',
+      image: '/images/cat-festival.jpg',
+      to: '/shop?category=festival-gifts',
+    },
+    {
+      title: 'Corporate',
+      subtitle: 'Executive gifting',
+      image: '/images/hero-corporate.jpg',
+      to: '/shop?category=corporate-gifts',
+      spanClass: 'col-span-2 md:col-span-1',
+    },
+  ];
 
-  const featuredCats = categories.filter((c) => c.isFeatured).slice(0, 8);
-  const displayCats = featuredCats.length ? featuredCats : categories.slice(0, 8);
-
-  const trustPillars = [
-    { icon: Gift, title: 'Signature Gift Wrapping', desc: 'Ivory boxes, satin ribbons & wax seals' },
-    { icon: PenTool, title: 'Bespoke Personalization', desc: 'Foil monograms & handwritten cards' },
-    { icon: Truck, title: 'Insured Pan-India Delivery', desc: 'Free shipping on orders above ₹1,999' },
-    { icon: ShieldCheck, title: 'Trusted Quality Promise', desc: 'Hand-inspected artisanal curation' },
+  const promises = [
+    {
+      icon: Award,
+      title: 'Carefully Selected',
+      desc: 'Every item is vetted for craft, provenance, and lasting utility.',
+    },
+    {
+      icon: PenLine,
+      title: 'Bespoke Personalization',
+      desc: 'Foil monogramming, engraving, and custom gift notes.',
+    },
+    {
+      icon: Gift,
+      title: 'Signature Packaging',
+      desc: 'Rigid ivory keepsake boxes tied with burgundy silk ribbon.',
+    },
+    {
+      icon: Truck,
+      title: 'Reliable Delivery',
+      desc: 'Insured pan-India dispatch with live order tracking.',
+    },
+    {
+      icon: Sparkles,
+      title: 'Memorable Unboxing',
+      desc: 'Designed to delight from the very first ribbon untied.',
+      spanClass: 'sm:col-span-2 lg:col-span-1',
+    },
   ];
 
   const testimonials = [
     {
-      name: 'Meera Kulkarni',
-      city: 'Pune',
-      occasion: 'Promotion Gift',
       quote:
-        'The Sovereign Desk Set with gold foil initials felt like unboxing something from a heritage boutique. Truly unforgettable presentation.',
+        '“The Royal Ivory Tea Hamper arrived in Mumbai looking like a museum piece. The burgundy wax seal on our anniversary note made my wife tear up.”',
+      name: 'Rohan Deshmukh',
+      meta: 'Verified Buyer • Anniversary Gift',
     },
     {
-      name: 'Siddharth Joshi',
-      city: 'Bengaluru',
-      occasion: 'Corporate Diwali',
       quote:
-        'Arihant handled 45 custom hampers for our key clients seamlessly. Every brass diya and glass jar arrived spotless and ahead of schedule.',
+        '“We ordered 80 monogrammed leather journals for our leadership summit. Every single box had crisp gold foil embossing and arrived two days early.”',
+      name: 'Ananya Kapoor',
+      meta: 'Verified Buyer • Corporate Gifting',
     },
     {
-      name: 'Anjali Menon',
-      city: 'Mumbai',
-      occasion: 'Housewarming',
       quote:
-        'You can feel the thoughtfulness in every detail — the wax-sealed note, dried eucalyptus, and handwoven hamper basket were magical.',
+        '“Finally a gifting boutique that feels genuinely refined rather than cluttered. The oud candle trio smells divine and the packaging needs no extra wrapping.”',
+      name: 'Meera Krishnan',
+      meta: 'Verified Buyer • Housewarming',
     },
   ];
 
+  const handleNewsletter = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribing(true);
+    try {
+      await api.post('/inquiries', {
+        name: 'Newsletter Subscriber',
+        email: email.trim(),
+        type: 'general',
+        message: 'Subscribed to Arihant Seasonal Gifting Guides newsletter.',
+      });
+      showToast('Thank you for joining the Arihant Gifting List.');
+      setEmail('');
+    } catch {
+      showToast('Thank you for joining the Arihant Gifting List.');
+      setEmail('');
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
   return (
-    <div className="overflow-hidden">
-      {/* HERO CAROUSEL */}
-      <section className="relative h-[82vh] min-h-[540px] max-h-[780px] w-full bg-emeraldDeep overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentBanner._id || activeSlide}
-            initial={{ opacity: 0.4, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0.3 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0"
-          >
-            <SafeImage
-              src={currentBanner.image}
-              alt={currentBanner.title}
-              className="h-full w-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-emeraldDeep/90 via-emeraldDeep/60 to-emeraldDeep/15" />
-            <div className="absolute inset-0 bg-gradient-to-t from-emeraldDeep/55 via-transparent to-transparent" />
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="section-container relative z-10 h-full flex items-center">
-          <motion.div
-            key={`text-${activeSlide}`}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="max-w-2xl space-y-6"
-          >
-            {currentBanner.eyebrow && (
-              <span className="inline-flex items-center gap-2 rounded-full border border-goldLight/45 bg-emeraldDeep/55 backdrop-blur px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-goldLight">
-                <Sparkles className="h-3.5 w-3.5" />
-                {currentBanner.eyebrow}
-              </span>
-            )}
-            <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold text-ivory leading-[1.06] whitespace-pre-line tracking-tight">
-              {currentBanner.title}
+    <div className="flex-1">
+      {/* 3. Editorial Hero Section */}
+      <section className="relative w-full min-h-[560px] lg:min-h-[620px] flex items-center overflow-hidden bg-light-surface-container">
+        <SafeImage
+          src={heroBanner?.image || '/images/hero-main.jpg'}
+          alt={heroBanner?.title || 'Arihant luxury keepsake gift boxes tied with silk ribbons'}
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-light-inverse-surface/85 via-light-inverse-surface/55 to-transparent" />
+        <div className="relative z-10 max-w-[1280px] mx-auto w-full px-gutter-md lg:px-page-margin py-section-lg">
+          <div className="max-w-xl flex flex-col gap-gutter-lg">
+            <span className="self-start inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm uppercase tracking-widest">
+              {heroBanner?.eyebrow || 'Curated Luxury Gifting'}
+            </span>
+            <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-light-inverse-on-surface text-balance whitespace-pre-line">
+              {heroBanner?.title || 'Make Every Moment Extraordinary.'}
             </h1>
-            <p className="text-base sm:text-lg text-ivory/85 max-w-xl leading-relaxed">
-              {currentBanner.subtitle}
+            <p className="font-body text-body-lg text-light-inverse-on-surface/90 text-pretty max-w-prose">
+              {heroBanner?.subtitle ||
+                'Handcrafted keepsakes, bespoke monogrammed hampers, and heirloom-grade presents dressed in warm ivory linen and deep burgundy silk.'}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link to={currentBanner.ctaLink || '/shop'} className="btn-gold px-8 py-3.5">
-                {currentBanner.ctaText || 'Explore Collections'}
-                <ArrowRight className="h-4 w-4" />
+            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <Link
+                to={heroBanner?.ctaLink || '/shop'}
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-on-surface"
+              >
+                <span>{heroBanner?.ctaText || 'Shop Now'}</span>
+                <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </Link>
-              {currentBanner.secondaryCtaText && (
-                <Link
-                  to={currentBanner.secondaryCtaLink || '/shop?customizable=true'}
-                  className="inline-flex items-center gap-2 rounded-full border border-ivory/40 bg-white/10 backdrop-blur px-7 py-3.5 text-sm font-semibold text-ivory hover:bg-ivory hover:text-emeraldDeep transition"
-                >
-                  {currentBanner.secondaryCtaText}
-                </Link>
-              )}
+              <Link
+                to={heroBanner?.secondaryCtaLink || '/shop?featured=true'}
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded border border-light-inverse-on-surface/60 bg-light-inverse-surface/40 text-light-inverse-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-inverse-on-surface hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-on-surface"
+              >
+                <span>{heroBanner?.secondaryCtaText || 'Explore Collections'}</span>
+              </Link>
             </div>
-          </motion.div>
-        </div>
-
-        {/* Carousel controls */}
-        {heroBanners.length > 1 && (
-          <div className="absolute bottom-8 inset-x-0 z-10">
-            <div className="section-container flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                {heroBanners.map((b, idx) => (
-                  <button
-                    key={b._id || idx}
-                    onClick={() => setActiveSlide(idx)}
-                    aria-label={`Slide ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === activeSlide ? 'w-10 bg-goldLight' : 'w-2.5 bg-ivory/40 hover:bg-ivory/70'
-                    }`}
-                  />
-                ))}
-              </div>
-              <div className="hidden sm:flex items-center gap-2">
-                <button
-                  onClick={() =>
-                    setActiveSlide((prev) => (prev - 1 + heroBanners.length) % heroBanners.length)
-                  }
-                  className="h-10 w-10 rounded-full border border-ivory/30 bg-emeraldDeep/40 backdrop-blur flex items-center justify-center text-ivory hover:border-goldLight hover:text-goldLight transition"
-                  aria-label="Previous slide"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % heroBanners.length)}
-                  className="h-10 w-10 rounded-full border border-ivory/30 bg-emeraldDeep/40 backdrop-blur flex items-center justify-center text-ivory hover:border-goldLight hover:text-goldLight transition"
-                  aria-label="Next slide"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* TRUST STRIP */}
-      <section className="bg-white border-b border-sand">
-        <div className="section-container py-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {trustPillars.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex items-center gap-3.5">
-                <div className="h-12 w-12 rounded-2xl bg-cream border border-sand flex items-center justify-center shrink-0">
-                  <Icon className="h-5 w-5 text-goldDark" />
-                </div>
-                <div>
-                  <h3 className="font-sans text-sm font-semibold text-emeraldDeep">{title}</h3>
-                  <p className="text-xs text-muted mt-0.5">{desc}</p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
 
-      {/* SHOP BY CATEGORY */}
-      <section className="section-container py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <span className="badge-eyebrow mb-3">Curated By Occasion</span>
-            <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-emeraldDeep">
-              Shop by Category
+      {/* 4. Featured Categories (8 Categories) */}
+      <section
+        id="categories"
+        className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin py-section-lg"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+              Curated Departments
+            </span>
+            <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+              Thoughtful Gifts for Every Chapter
             </h2>
           </div>
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-emeraldDark hover:text-goldDark transition"
+            className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline"
           >
-            Browse All Gifts <ArrowRight className="h-4 w-4" />
+            <span>View All Categories</span>
+            <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-          {displayCats.map((cat, idx) => (
-            <motion.div
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          {displayCats.map((cat) => (
+            <Link
               key={cat._id}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: idx * 0.04 }}
+              to={`/shop?category=${cat.slug}`}
+              className="group flex flex-col rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden transition-shadow duration-state-change hover:shadow-md"
             >
-              <Link
-                to={`/shop?category=${cat.slug}`}
-                className="group relative block aspect-[4/5] rounded-2xl overflow-hidden bg-cream shadow-soft hover:shadow-elevated transition-all"
-              >
+              <div className="aspect-[4/3] overflow-hidden bg-light-surface-container">
                 <SafeImage
                   src={cat.image}
                   alt={cat.name}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  className="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-emeraldDeep/85 via-emeraldDeep/20 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                  <p className="font-serif text-xl sm:text-2xl font-semibold text-ivory leading-tight group-hover:text-goldLight transition">
+              </div>
+              <div className="p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <div className="min-w-0">
+                  <h3 className="font-headline text-headline-sm text-light-on-surface group-hover:text-light-primary transition-colors truncate">
                     {cat.name}
-                  </p>
-                  <p className="text-[11px] font-medium text-ivory/75 mt-1 flex items-center gap-1">
-                    {cat.productCount || 0} curated items <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                  </h3>
+                  <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                    {cat.productCount || 0} curated keepsakes
                   </p>
                 </div>
-              </Link>
-            </motion.div>
+                <ArrowRight
+                  className="h-5 w-5 text-light-primary shrink-0 transition-transform duration-state-change group-hover:translate-x-0.5"
+                  strokeWidth={1.75}
+                />
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* BESTSELLERS */}
-      <section className="bg-cream/65 border-y border-sand/70 py-20">
-        <div className="section-container">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="badge-eyebrow mb-3">
-                <Award className="h-3 w-3" /> Most Cherished
+      {/* 5. Signature Best Sellers */}
+      <section
+        id="bestsellers"
+        className="bg-light-surface-container-low border-y border-light-outline-variant py-section-lg"
+      >
+        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+                Most Cherished
               </span>
-              <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-emeraldDeep">
-                Signature Bestsellers
+              <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+                Signature Best Sellers
               </h2>
             </div>
             <Link
               to="/shop?sort=bestseller"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-emeraldDark hover:text-goldDark transition"
+              className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline"
             >
-              View All Bestsellers <ArrowRight className="h-4 w-4" />
+              <span>Shop All Best Sellers</span>
+              <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {bestsellers.slice(0, 8).map((product, idx) => (
-              <ProductCard key={product._id} product={product} index={idx} />
-            ))}
-          </div>
+          {bestsellers.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+              {bestsellers.slice(0, 4).map((product, idx) => (
+                <ProductCard key={product._id} product={product} index={idx} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-10 text-center">
+              <p className="font-body text-body-md text-light-on-surface-variant mb-4">
+                Connect your MongoDB Atlas database to load live Arihant bestsellers.
+              </p>
+              <Link to="/shop" className="btn-outline">
+                Browse Catalogue
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* PERSONALIZATION SPOTLIGHT */}
-      <section className="section-container py-20">
-        <div className="rounded-3xl overflow-hidden bg-emeraldDeep border border-gold/25 shadow-elevated grid grid-cols-1 lg:grid-cols-2">
-          <div className="p-8 sm:p-12 lg:p-16 flex flex-col justify-center space-y-6">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-goldLight/40 bg-gold/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-goldLight">
-              <Sparkles className="h-3.5 w-3.5" />
-              {midBanner?.eyebrow || 'Bespoke Gifting Studio'}
+      {/* 6. Personalized Gifting Editorial Section */}
+      <section
+        id="personalized"
+        className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin py-section-lg"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center bg-light-surface-container rounded-md border border-light-outline-variant overflow-hidden">
+          <div className="lg:col-span-6 h-full">
+            <SafeImage
+              src="/images/prod-leather-set.jpg"
+              alt="Arihant bespoke monogrammed leather journal and brass pen gift box"
+              className="w-full h-full min-h-[340px] object-cover"
+            />
+          </div>
+          <div className="lg:col-span-6 p-gutter-xl lg:p-section-sm flex flex-col gap-gutter-lg">
+            <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+              The Personal Touch
             </span>
-            <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-ivory leading-tight">
-              {midBanner?.title || 'Make Every Gift Unmistakably Theirs'}
+            <h2 className="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">
+              Made Unmistakably Theirs.
             </h2>
-            <p className="text-sm sm:text-base text-ivory/80 leading-relaxed max-w-lg">
-              {midBanner?.subtitle ||
-                'Add custom embossed monograms, milestone dates, satin ribbon tones, wax seals, and hand-lettered greeting cards — crafted individually at our studio.'}
+            <p className="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              Elevate your gesture with champagne gold foil monogramming, custom-engraved brass
+              plaques, and handwritten calligraphy cards sealed in burgundy wax.
             </p>
-            <div className="grid grid-cols-3 gap-4 pt-2 border-t border-ivory/15">
-              <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-goldLight">Gold Foil</p>
-                <p className="text-[11px] text-ivory/65">Monogram Embossing</p>
-              </div>
-              <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-goldLight">3 Tiers</p>
-                <p className="text-[11px] text-ivory/65">Luxury Gift Packaging</p>
-              </div>
-              <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-goldLight">Wax Seal</p>
-                <p className="text-[11px] text-ivory/65">Handwritten Notes</p>
-              </div>
-            </div>
-            <div className="pt-2">
-              <Link to={midBanner?.ctaLink || '/shop?customizable=true'} className="btn-gold">
-                {midBanner?.ctaText || 'Explore Personalized Gifts'}
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <li className="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                <PenLine className="h-5 w-5 text-light-primary shrink-0" strokeWidth={1.75} />
+                <span>Gold Foil Monogramming</span>
+              </li>
+              <li className="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                <BadgeCheck className="h-5 w-5 text-light-primary shrink-0" strokeWidth={1.75} />
+                <span>Hand-Stamped Wax Seals</span>
+              </li>
+              <li className="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                <Gift className="h-5 w-5 text-light-primary shrink-0" strokeWidth={1.75} />
+                <span>Bespoke Keepsake Boxes</span>
+              </li>
+              <li className="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                <Clock className="h-5 w-5 text-light-primary shrink-0" strokeWidth={1.75} />
+                <span>48-Hour Artisan Dispatch</span>
+              </li>
+            </ul>
+            <div className="pt-gutter-xs">
+              <Link to="/shop?customizable=true" className="btn-primary px-gutter-xl py-gutter-md">
+                <span>Customize a Gift</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
-          <div className="relative min-h-[340px] lg:min-h-full">
-            <SafeImage
-              src={midBanner?.image || '/images/prod-leather-set.jpg'}
-              alt="Arihant bespoke personalized leather desk gift set"
-              className="h-full w-full object-cover"
-            />
-          </div>
         </div>
       </section>
 
-      {/* NEW ARRIVALS */}
-      {newArrivals.length > 0 && (
-        <section className="section-container pb-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="badge-eyebrow mb-3">Freshly Curated</span>
-              <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-emeraldDeep">
-                New Arrivals
-              </h2>
-            </div>
-            <Link
-              to="/shop?sort=newest"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-emeraldDark hover:text-goldDark transition"
-            >
-              Shop New Editions <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {newArrivals.map((product, idx) => (
-              <ProductCard key={product._id} product={product} index={idx} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* CORPORATE & WEDDING CONCIERGE */}
-      <section className="bg-white border-y border-sand py-20">
-        <div className="section-container grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="group relative rounded-3xl overflow-hidden min-h-[360px] flex items-end shadow-soft">
-            <SafeImage
-              src="/images/hero-corporate.jpg"
-              alt="Arihant Corporate Gifting"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-emeraldDeep/92 via-emeraldDeep/45 to-transparent" />
-            <div className="relative z-10 p-8 sm:p-10 space-y-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-goldLight">
-                <Briefcase className="h-3.5 w-3.5" /> Bulk & Enterprise
-              </span>
-              <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory">
-                Corporate Gifting Concierge
-              </h3>
-              <p className="text-sm text-ivory/80 max-w-md">
-                Tailored onboarding kits, Diwali client hampers & subtle logo-embossed executive sets starting from 15 boxes.
-              </p>
-              <Link
-                to="/contact?type=corporate_gifting"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-goldLight hover:underline pt-1"
-              >
-                Request Custom Proposal <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="group relative rounded-3xl overflow-hidden min-h-[360px] flex items-end shadow-soft">
-            <SafeImage
-              src="/images/hero-wedding.jpg"
-              alt="Arihant Wedding & Trousseau Gifting"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-emeraldDeep/92 via-emeraldDeep/45 to-transparent" />
-            <div className="relative z-10 p-8 sm:p-10 space-y-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-goldLight">
-                <Crown className="h-3.5 w-3.5" /> Weddings & Events
-              </span>
-              <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory">
-                Wedding Trousseau & Favors
-              </h3>
-              <p className="text-sm text-ivory/80 max-w-md">
-                Heirloom room hampers, monogrammed return gifts & brass keepsake suites crafted for unforgettable celebrations.
-              </p>
-              <Link
-                to="/contact?type=wedding_bulk"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-goldLight hover:underline pt-1"
-              >
-                Plan Your Wedding Gifts <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="section-container py-20">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="badge-eyebrow mb-3">Stories of Joy</span>
-          <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-emeraldDeep">
-            Loved by Thoughtful Gifters
+      {/* 7. Shop by Occasion (5 Columns) */}
+      <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin pb-section-lg">
+        <div className="flex flex-col gap-gutter-xs text-center max-w-2xl mx-auto mb-gutter-xl">
+          <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+            Celebrate Every Milestone
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+            Shop by Occasion
           </h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map((t) => (
-            <div key={t.name} className="card-luxury p-7 flex flex-col justify-between bg-white">
-              <div>
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-gold text-gold" />
-                  ))}
-                </div>
-                <p className="font-serif text-xl italic text-emeraldDeep leading-relaxed">
-                  “{t.quote}”
-                </p>
-              </div>
-              <div className="mt-6 pt-4 border-t border-sand/70 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-ink">{t.name}</p>
-                  <p className="text-xs text-muted">{t.city}</p>
-                </div>
-                <span className="rounded-full bg-cream px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-goldDark">
-                  {t.occasion}
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+          {occasions.map((occ) => (
+            <Link
+              key={occ.title}
+              to={occ.to}
+              className={`group relative aspect-[3/4] rounded-md overflow-hidden border border-light-outline-variant ${
+                occ.spanClass || ''
+              }`}
+            >
+              <SafeImage
+                src={occ.image}
+                alt={occ.title}
+                className="w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-light-inverse-surface/85 via-light-inverse-surface/20 to-transparent" />
+              <div className="absolute bottom-0 inset-x-0 p-gutter-md">
+                <h3 className="font-headline text-headline-sm text-light-inverse-on-surface">
+                  {occ.title}
+                </h3>
+                <span className="font-body text-body-sm text-light-inverse-on-surface/85">
+                  {occ.subtitle}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* GALLERY PREVIEW */}
-      {gallery.length > 0 && (
-        <section className="bg-cream/65 border-y border-sand/70 py-20">
-          <div className="section-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-              <div>
-                <span className="badge-eyebrow mb-3">Visual Archive</span>
-                <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-emeraldDeep">
-                  From the Arihant Studio
-                </h2>
-              </div>
+      {/* 8. Featured Collections (2 Wide Editorial Cards) */}
+      <section
+        id="collections"
+        className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin pb-section-lg"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <div className="group relative min-h-[340px] rounded-md overflow-hidden border border-light-outline-variant flex items-end">
+            <SafeImage
+              src="/images/cat-festival.jpg"
+              alt="The Royal Heritage Collection"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-light-inverse-surface/95 via-light-inverse-surface/70 to-light-inverse-surface/20" />
+            <div className="relative z-10 p-gutter-xl flex flex-col gap-gutter-sm">
+              <span className="self-start inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm uppercase tracking-widest">
+                Limited Edition
+              </span>
+              <h3 className="font-headline text-headline-lg-mobile lg:text-headline-md text-light-inverse-on-surface">
+                The Royal Heritage Collection
+              </h3>
+              <p className="font-body text-body-md text-light-inverse-on-surface/90 max-w-md">
+                Hand-hammered brassware, velvet keepsake trunks, and saffron infusions.
+              </p>
               <Link
-                to="/gallery"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-emeraldDark hover:text-goldDark transition"
+                to="/shop?category=festival-gifts"
+                className="self-start mt-gutter-xs inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-inverse-on-surface border-b border-light-inverse-on-surface pb-1 hover:text-dark-secondary hover:border-dark-secondary transition-colors"
               >
-                Explore Gallery <ArrowRight className="h-4 w-4" />
+                <span>Explore Heritage</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-              {gallery.map((item) => (
-                <Link
-                  key={item._id}
-                  to={item.productLink || '/gallery'}
-                  className="group relative aspect-square rounded-2xl overflow-hidden bg-white shadow-soft"
-                >
-                  <SafeImage
-                    src={item.image}
-                    alt={item.title}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-emeraldDeep/0 group-hover:bg-emeraldDeep/45 transition flex items-end p-3">
-                    <span className="text-xs font-medium text-white opacity-0 group-hover:opacity-100 transition line-clamp-2">
-                      {item.title}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
           </div>
-        </section>
-      )}
 
-      {/* JOURNAL PREVIEW */}
-      {posts.length > 0 && (
-        <section className="section-container py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="badge-eyebrow mb-3">Editorial Notes</span>
-              <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-emeraldDeep">
-                The Gifting Journal
-              </h2>
-            </div>
-            <Link
-              to="/blog"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-emeraldDark hover:text-goldDark transition"
-            >
-              Read All Articles <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {posts.map((post) => (
+          <div className="group relative min-h-[340px] rounded-md overflow-hidden border border-light-outline-variant flex items-end">
+            <SafeImage
+              src="/images/hero-corporate.jpg"
+              alt="The Minimalist Luxe Edit"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-image-zoom ease-image-zoom group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-light-inverse-surface/95 via-light-inverse-surface/70 to-light-inverse-surface/20" />
+            <div className="relative z-10 p-gutter-xl flex flex-col gap-gutter-sm">
+              <span className="self-start inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm uppercase tracking-widest">
+                Modern Classics
+              </span>
+              <h3 className="font-headline text-headline-lg-mobile lg:text-headline-md text-light-inverse-on-surface">
+                The Minimalist Luxe Edit
+              </h3>
+              <p className="font-body text-body-md text-light-inverse-on-surface/90 max-w-md">
+                Sculpted ivory ceramics, linen-bound stationery, and calm botanical scents.
+              </p>
               <Link
-                key={post._id}
-                to={`/blog/${post.slug}`}
-                className="group card-luxury overflow-hidden hover:shadow-elevated flex flex-col"
+                to="/shop?category=corporate-gifts"
+                className="self-start mt-gutter-xs inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-inverse-on-surface border-b border-light-inverse-on-surface pb-1 hover:text-dark-secondary hover:border-dark-secondary transition-colors"
               >
-                <div className="aspect-[16/10] overflow-hidden bg-cream">
-                  <SafeImage
-                    src={post.coverImage}
-                    alt={post.title}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6 flex flex-col flex-1">
-                  <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-goldDark mb-2">
-                    <span>{post.category}</span>
-                    <span className="text-sand">•</span>
-                    <span className="text-muted font-normal normal-case tracking-normal">
-                      {formatDate(post.publishedAt)}
-                    </span>
-                  </div>
-                  <h3 className="font-serif text-2xl font-semibold text-emeraldDeep leading-snug group-hover:text-goldDark transition">
-                    {post.title}
-                  </h3>
-                  <p className="text-sm text-muted line-clamp-2 mt-2 flex-1">{post.excerpt}</p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emeraldDark">
-                    Read Story <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
+                <span>Explore Minimalist Luxe</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Why Choose Arihant (5 Pillars) */}
+      <section
+        id="why-arihant"
+        className="bg-light-surface-container border-y border-light-outline-variant py-section-lg"
+      >
+        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin">
+          <div className="flex flex-col gap-gutter-xs text-center max-w-2xl mx-auto mb-gutter-xl">
+            <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+              The Arihant Promise
+            </span>
+            <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+              Crafted to Be Remembered
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg">
+            {promises.map(({ icon: Icon, title, desc, spanClass }) => (
+              <div
+                key={title}
+                className={`flex flex-col items-center text-center gap-gutter-sm p-gutter-md ${
+                  spanClass || ''
+                }`}
+              >
+                <div className="w-12 h-12 rounded-full bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <Icon className="h-5 w-5" strokeWidth={1.75} />
+                </div>
+                <h3 className="font-title text-title-md text-light-on-surface">{title}</h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant">{desc}</p>
+              </div>
             ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
+
+      {/* 10. Testimonials */}
+      <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin py-section-lg">
+        <div className="flex flex-col gap-gutter-xs text-center max-w-2xl mx-auto mb-gutter-xl">
+          <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+            Words of Appreciation
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+            Cherished by Thousands
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          {testimonials.map((t) => (
+            <article
+              key={t.name}
+              className="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant"
+            >
+              <div className="flex flex-col gap-gutter-md">
+                <div className="flex items-center gap-gutter-xs text-light-secondary" aria-label="5 out of 5 stars">
+                  {[...Array(5)].map((_, idx) => (
+                    <Star
+                      key={idx}
+                      className="h-4 w-4 fill-light-secondary text-light-secondary"
+                    />
+                  ))}
+                </div>
+                <p className="font-body text-body-md text-light-on-surface text-pretty">
+                  {t.quote}
+                </p>
+              </div>
+              <footer className="pt-gutter-sm border-t border-light-outline-variant">
+                <p className="font-title text-title-sm text-light-on-surface">{t.name}</p>
+                <p className="font-body text-body-sm text-light-on-surface-variant">{t.meta}</p>
+              </footer>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 11. Instagram Gallery (@arihant.atelier) */}
+      <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin pb-section-lg">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+              @arihant.atelier
+            </span>
+            <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+              Gifting Inspiration
+            </h2>
+          </div>
+          <Link
+            to="/gallery"
+            className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline"
+          >
+            <span>Explore Full Gallery</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
+          {displayGallery.map((item) => (
+            <Link
+              key={item._id}
+              to={item.productLink || '/gallery'}
+              className="aspect-square rounded overflow-hidden border border-light-outline-variant block bg-light-surface-container"
+            >
+              <SafeImage
+                src={item.image}
+                alt={item.title}
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-image-zoom ease-image-zoom"
+              />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 12. Newsletter Section */}
+      <section className="bg-light-surface-container border-t border-light-outline-variant py-section-lg">
+        <div className="max-w-2xl mx-auto px-gutter-md text-center flex flex-col items-center gap-gutter-md">
+          <span className="font-label text-label-md text-light-secondary uppercase tracking-widest">
+            Private Invitations
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
+            Receive Seasonal Gifting Guides
+          </h2>
+          <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Join the Arihant list for early access to festive collections, bespoke corporate
+            previews, and 10% off your first curated hamper.
+          </p>
+          <form
+            onSubmit={handleNewsletter}
+            className="w-full max-w-md flex flex-col sm:flex-row gap-gutter-sm pt-gutter-sm"
+          >
+            <label htmlFor="newsletter-email" className="sr-only">
+              Email address
+            </label>
+            <input
+              id="newsletter-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email address"
+              className="flex-1 px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+            />
+            <button
+              disabled={subscribing}
+              type="submit"
+              className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-on-primary-container disabled:opacity-60"
+            >
+              <span>{subscribing ? 'Joining...' : 'Subscribe'}</span>
+            </button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }

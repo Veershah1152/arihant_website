@@ -21,21 +21,21 @@ export const ToastProvider = ({ children }) => {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-elevated backdrop-blur-md transition-all ${
+            className={`pointer-events-auto flex items-center gap-3 rounded-md border px-gutter-lg py-gutter-md font-body text-body-md shadow-lg transition-all ${
               toast.type === 'error'
-                ? 'border-rose-200 bg-rose-50/95 text-rose-900'
+                ? 'border-light-error bg-light-error-container text-light-on-error-container'
                 : toast.type === 'info'
-                ? 'border-gold/40 bg-ivory/95 text-emeraldDeep'
-                : 'border-emeraldDark/15 bg-emeraldDark/95 text-ivory'
+                ? 'border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container'
+                : 'border-light-outline-variant bg-light-inverse-surface text-light-inverse-on-surface'
             }`}
           >
             <span
               className={`h-2 w-2 rounded-full shrink-0 ${
                 toast.type === 'error'
-                  ? 'bg-rose-500'
+                  ? 'bg-light-error'
                   : toast.type === 'info'
-                  ? 'bg-gold'
-                  : 'bg-goldLight'
+                  ? 'bg-light-secondary'
+                  : 'bg-accent'
               }`}
             />
             <span>{toast.message}</span>

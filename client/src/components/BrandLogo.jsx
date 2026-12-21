@@ -1,46 +1,47 @@
 import { Link } from 'react-router-dom';
+import { Gift } from 'lucide-react';
 
 export default function BrandLogo({ variant = 'dark', size = 'md', to = '/' }) {
-  const textColor = variant === 'light' ? 'text-ivory' : 'text-emeraldDeep';
-  const subColor = variant === 'light' ? 'text-goldLight/85' : 'text-goldDark';
-  const iconSize = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-12 w-12' : 'h-9 w-9';
+  const isLight = variant === 'light';
+  const textColor = isLight ? 'text-light-inverse-on-surface' : 'text-light-on-surface';
+  const subColor = isLight ? 'text-accent' : 'text-light-secondary';
+  const circleSize = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-11 w-11' : 'h-9 w-9';
+  const iconSize = size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-5 w-5' : 'h-[18px] w-[18px]';
   const titleSize =
-    size === 'sm' ? 'text-xl' : size === 'lg' ? 'text-3xl' : 'text-2xl';
+    size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-[28px]' : 'text-[22px]';
 
   const content = (
-    <div className="inline-flex items-center gap-2.5 select-none group">
-      <svg
-        viewBox="0 0 48 48"
-        className={`${iconSize} shrink-0 transition-transform duration-500 group-hover:scale-105`}
-        fill="none"
-        aria-hidden="true"
+    <div className="inline-flex items-center gap-2.5 shrink-0 select-none group">
+      <span
+        className={`${circleSize} rounded-full bg-light-primary text-light-on-primary flex items-center justify-center transition-transform duration-state-change group-hover:scale-105 ${
+          isLight ? 'ring-1 ring-accent/50' : ''
+        }`}
       >
-        <rect
-          x="3"
-          y="3"
-          width="42"
-          height="42"
-          rx="12"
-          fill={variant === 'light' ? '#162620' : '#162620'}
-          stroke="#B89352"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M24 10L34 36H29.6L27.4 30H20.6L18.4 36H14L24 10ZM24 17.4L21.7 26H26.3L24 17.4Z"
-          fill="#D4B57E"
-        />
-        <path d="M16 14C19 12 22 10.5 24 8C26 10.5 29 12 32 14" stroke="#B89352" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
-      </svg>
+        <Gift className={iconSize} strokeWidth={1.75} aria-hidden="true" />
+      </span>
       <div className="flex flex-col leading-none">
-        <span className={`font-serif font-semibold tracking-[0.18em] uppercase ${titleSize} ${textColor}`}>
+        <span
+          className={`font-headline font-semibold tracking-wider uppercase ${titleSize} ${textColor}`}
+        >
           Arihant
         </span>
-        <span className={`text-[9px] font-semibold uppercase tracking-[0.28em] mt-0.5 ${subColor}`}>
-          Luxury Gifting
+        <span
+          className={`font-label text-[10px] font-bold uppercase tracking-[0.2em] mt-1 ${subColor}`}
+        >
+          Atelier of Gifting
         </span>
       </div>
     </div>
   );
 
-  return to ? <Link to={to}>{content}</Link> : content;
+  return to ? (
+    <Link
+      to={to}
+      className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+    >
+      {content}
+    </Link>
+  ) : (
+    content
+  );
 }

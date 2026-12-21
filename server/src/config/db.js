@@ -1,3 +1,4 @@
+import dns from 'dns';
 import mongoose from 'mongoose';
 
 let memoryServer = null;
@@ -7,9 +8,25 @@ export const connectDB = async () => {
   const useMemory = process.env.USE_IN_MEMORY_DB === 'true';
 
   if (uri && !useMemory) {
-    const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 10000,
-    });
+    let conn;
+    try {
+      conn = await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+      });
+    } catch (err) {
+      if (
+        uri.startsWith('mongodb+srv://') &&
+        (err?.code === 'ECONNREFUSED' || err?.syscall === 'querySrv')
+      ) {
+        console.warn('[DB] Local DNS refused SRV lookup; retrying via 8.8.8.8 / 1.1.1.1...');
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        conn = await mongoose.connect(uri, {
+          serverSelectionTimeoutMS: 10000,
+        });
+      } else {
+        throw err;
+      }
+    }
     console.log(`[DB] Connected to MongoDB Atlas: ${conn.connection.host}/${conn.connection.name}`);
     return conn;
   }
