@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Sample Data - Arihant Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .warning-box p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        
+        .info-box h3 {
+            color: #0c5460;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            color: #0c5460;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .credentials {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .credentials div {
+            margin: 5px 0;
+        }
+        
+        .credentials strong {
+            color: #2d3748;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .clear-btn:hover:not(:disabled) {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+        
+        .clear-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .admin-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .admin-btn:hover {
+            background: #5568d3;
+        }
+        
+        #message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        #message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        #message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #dc3545;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Clear Sample Data</h1>
+        <p class="subtitle">Arihant Jewellers Admin Setup</p>
+        
+        <div class="warning-box">
+            <h3>⚠️ Warning</h3>
+            <p>This will permanently delete ALL sample products, categories, banners, blog posts, gallery items, coupons, orders, reviews, and inquiries from your database.</p>
+        </div>
+        
+        <div class="info-box">
+            <h3>✅ What will be updated:</h3>
+            <ul>
+                <li>Business name & contact information</li>
+                <li>Store address (Nashik location)</li>
+                <li>Phone & email</li>
+                <li>Social media links</li>
+                <li>About story</li>
+            </ul>
+        </div>
+        
+        <div class="credentials">
+            <div><strong>Admin Login:</strong></div>
+            <div>Email: admin@arihantgifts.com</div>
+            <div>Password: ChangeMe@Arihant2026</div>
+        </div>
+        
+        <button class="clear-btn" id="clearBtn" onclick="clearData()">
+            🗑️ Clear All Sample Data & Update Settings
+        </button>
+        
+        <button class="admin-btn" onclick="openAdmin()">
+            🔐 Open Admin Panel
+        </button>
+        
+        <div id="message"></div>
+    </div>
+
+    <script>
+        async function clearData() {
+            const btn = document.getElementById('clearBtn');
+            const msg = document.getElementById('message');
+            
+            // Confirm action
+            if (!confirm('Are you sure? This will delete all sample data permanently!')) {
+                return;
+            }
+            
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Clearing data...';
+            msg.style.display = 'none';
+            
+            try {
+                // First, login as admin
+                const loginRes = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@arihantgifts.com',
+                        password: 'ChangeMe@Arihant2026'
+                    })
+                });
+                
+                if (!loginRes.ok) {
+                    throw new Error('Failed to login. Make sure the server is running.');
+                }
+                
+                const loginData = await loginRes.json();
+                const token = loginData.token;
+                
+                // Now clear the data
+                const response = await fetch('http://localhost:5000/api/setup/clear-sample-data', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    msg.className = 'success';
+                    msg.innerHTML = `
+                        <h3>✅ Success!</h3>
+                        <p>All sample data has been cleared and settings updated.</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Products: Cleared</li>
+                            <li>Categories: Cleared</li>
+                            <li>Banners: Cleared</li>
+                            <li>Blog Posts: Cleared</li>
+                            <li>Gallery: Cleared</li>
+                            <li>Orders: Cleared</li>
+                            <li>Settings: Updated</li>
+                        </ul>
+                        <p style="margin-top: 15px; font-weight: 600;">✨ Your admin panel is now ready for real data!</p>
+                    `;
+                    btn.innerHTML = '✓ Data Cleared Successfully';
+                    btn.style.background = '#28a745';
+                } else {
+                    throw new Error(data.error || 'Failed to clear data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                msg.className = 'error';
+                msg.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>${error.message}</p>
+                    <p style="margin-top: 10px; font-size: 12px;">Make sure:</p>
+                    <ul style="margin-left: 20px; font-size: 12px;">
+                        <li>The server is running (npm run dev:server)</li>
+                        <li>Server is on http://localhost:5000</li>
+                        <li>Admin credentials are correct</li>
+                    </ul>
+                `;
+                btn.disabled = false;
+                btn.innerHTML = '🗑️ Clear All Sample Data & Update Settings';
+            }
+        }
+        
+        function openAdmin() {
+            window.open('http://localhost:5173/admin', '_blank');
+        }
+    </script>
+</body>
+</html>

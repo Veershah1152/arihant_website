@@ -14,7 +14,7 @@ export default function PolicyPage({ type = 'privacy' }) {
   const meta = POLICY_META[type] || POLICY_META.privacy;
   const content =
     settings?.policies?.[type] ||
-    `This policy is managed dynamically from the Arihant Admin Dashboard under Website Settings. For assistance, write to ${settings?.email || 'concierge@arihantgifts.com'}.`;
+    `This policy is managed dynamically from the Arihant Admin Dashboard under Website Settings. For assistance, write to ${settings?.email || 'arihantjwels@gmail.com'}.`;
 
   return (
     <div className="section-container py-12 sm:py-16 max-w-4xl">

@@ -324,6 +324,20 @@ router.post(
   })
 );
 
+// GET /api/orders/bin/list (list deleted orders) - MUST BE BEFORE /:id routes
+router.get(
+  '/bin/list',
+  protect,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const orders = await Order.find({ isDeleted: true })
+      .sort({ deletedAt: -1 })
+      .limit(100)
+      .lean();
+    res.json({ success: true, orders });
+  })
+);
+
 // GET /api/orders/my (authenticated customer's orders)
 router.get(
   '/my',
@@ -331,6 +345,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const orders = await Order.find({
       $or: [{ user: req.user._id }, { guestEmail: req.user.email }],
+      isDeleted: { $ne: true },
     })
       .sort({ createdAt: -1 })
       .lean();
@@ -376,8 +391,14 @@ router.get(
   protect,
   requireAdmin,
   asyncHandler(async (req, res) => {
-    const { status, paymentStatus, paymentMethod, search, page = 1, limit = 20 } = req.query;
+    const { status, paymentStatus, paymentMethod, search, page = 1, limit = 20, includeDeleted = 'false' } = req.query;
     const filter = {};
+    
+    // Exclude deleted orders by default
+    if (includeDeleted !== 'true') {
+      filter.isDeleted = { $ne: true };
+    }
+    
     if (status && status !== 'all') filter.orderStatus = status;
     if (paymentStatus && paymentStatus !== 'all') filter.paymentStatus = paymentStatus;
     if (paymentMethod && paymentMethod !== 'all') filter.paymentMethod = paymentMethod;
@@ -566,6 +587,93 @@ router.post(
     const adapter = getShippingAdapter(settings.shippingConfig?.activeProvider);
     const result = await adapter.checkServiceability({ pincode });
     res.json({ success: true, ...result });
+  })
+);
+
+// DELETE /api/orders/:id (move to bin - soft delete)
+router.delete(
+  '/:id',
+  protect,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    
+    order.isDeleted = true;
+    order.deletedAt = new Date();
+    order.deletedBy = req.user._id;
+    await order.save();
+    
+    res.json({ success: true, message: 'Order moved to bin' });
+  })
+);
+
+// PUT /api/orders/:id/restore (restore from bin)
+router.put(
+  '/:id/restore',
+  protect,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    
+    order.isDeleted = false;
+    order.deletedAt = null;
+    order.deletedBy = null;
+    await order.save();
+    
+    res.json({ success: true, order });
+  })
+);
+
+// DELETE /api/orders/:id (move to bin - soft delete)
+router.delete(
+  '/:id',
+  protect,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    
+    order.isDeleted = true;
+    order.deletedAt = new Date();
+    order.deletedBy = req.user._id;
+    await order.save();
+    
+    res.json({ success: true, message: 'Order moved to bin' });
+  })
+);
+
+// PUT /api/orders/:id/restore (restore from bin)
+router.put(
+  '/:id/restore',
+  protect,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    
+    order.isDeleted = false;
+    order.deletedAt = null;
+    order.deletedBy = null;
+    await order.save();
+    
+    res.json({ success: true, order });
+  })
+);
+
+// DELETE /api/orders/bin/empty (permanently delete all bin orders)
+router.delete(
+  '/bin/empty',
+  protect,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const result = await Order.deleteMany({ isDeleted: true });
+    res.json({ 
+      success: true, 
+      message: `Permanently deleted ${result.deletedCount} orders from bin`,
+      deletedCount: result.deletedCount 
+    });
   })
 );
 

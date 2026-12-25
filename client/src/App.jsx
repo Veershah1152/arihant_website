@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ToastProvider, AuthProvider, StoreProvider } from './context/AppContext';
+import { usePageTracking } from './hooks/usePageTracking';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -26,6 +27,9 @@ function AppLayout() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isInvoiceRoute = location.pathname.startsWith('/invoice');
+  
+  // Track page views automatically
+  usePageTracking();
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-ink">

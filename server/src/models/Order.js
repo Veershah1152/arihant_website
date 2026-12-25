@@ -113,6 +113,9 @@ const orderSchema = new mongoose.Schema(
     shipmentId: { type: String, default: '' },
     awbCode: { type: String, default: '' },
     adminNotes: { type: String, default: '' },
+    isDeleted: { type: Boolean, default: false, index: true },
+    deletedAt: { type: Date },
+    deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true }
 );

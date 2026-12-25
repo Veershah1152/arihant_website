@@ -27,6 +27,7 @@ import settingsRoutes from './routes/settings.js';
 import analyticsRoutes from './routes/analytics.js';
 import customerRoutes from './routes/customers.js';
 import uploadRoutes from './routes/uploads.js';
+import setupRoutes from './routes/setup.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,6 +122,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/setup', setupRoutes);
 
 app.use('/api/*', notFoundHandler);
 app.use(errorHandler);

@@ -42,23 +42,25 @@ const defaultGiftPackaging = [
 ];
 
 const policies = {
-  aboutStory: `Founded with a simple belief that every gift carries a story worth keeping, Arihant transforms thoughtful gestures into unforgettable unboxing experiences.
+  aboutStory: `Established in 1996, Arihant Jewellers Antiques And Metal Art has been a trusted name in Nashik for exquisite antique metal art, home decor, and custom jewellery craftsmanship.
 
-From intimate birthdays and milestone anniversaries to grand Indian weddings and executive corporate gifting, our curators handpick artisanal goods — small-batch confections, heirloom brassware, botanical apothecary creations, and fine full-grain leather — and finish every piece with bespoke personalization and museum-grade presentation.
+Located in Sharanpur, Nashik, our store specializes in handcrafted brass art, decorative metal pieces, and personalized jewellery. From traditional pooja items like gold-polish thalis and silver temples to modern home decor pieces including wall hangings, photo frames, and designer bowls, we bring together artistry and tradition.
 
-Every box that leaves the Arihant studio is ribboned by hand, sealed with wax, and inspected for perfection. Because when a gift feels unmistakably personal, it is treasured long after the ribbon is untied.`,
+We accept custom orders for gold, silver, stones, and diamonds, offering both retail and wholesale services. Our collection includes festive items for Diwali and Navratri, unique gifting options, and professional gold and silver polishing services.
 
-  privacy: `### Privacy Policy — Arihant Gifting
+At Arihant, we believe in preserving heritage while creating timeless pieces that become family heirlooms.`,
 
-Last updated: December 2026
+  privacy: `### Privacy Policy — Arihant Jewellers
 
-At **Arihant**, we respect your privacy and are committed to safeguarding your personal information.
+Last updated: January 2025
+
+At **Arihant Jewellers Antiques And Metal Art**, we respect your privacy and are committed to safeguarding your personal information.
 
 **1. Information We Collect**
 We collect information you provide directly when browsing, creating an account, placing a gift order (including recipient names, delivery addresses, phone numbers, and custom engraving/gift messages), or submitting a corporate/wedding inquiry.
 
 **2. How We Use Your Information**
-Your data is used solely to fulfill and personalize your orders, coordinate insured pan-India shipping, process payments securely through Razorpay or verified UPI, send order tracking updates, and respond to your concierge inquiries.
+Your data is used solely to fulfill your orders, coordinate shipping, process payments securely through Razorpay or verified UPI, send order tracking updates, and respond to your inquiries.
 
 **3. Payment Security**
 Arihant never stores your credit/debit card details or UPI PINs on our servers. All online transactions are processed via PCI-DSS compliant Razorpay encryption.
@@ -67,7 +69,7 @@ Arihant never stores your credit/debit card details or UPI PINs on our servers. 
 We use essential browser storage to keep your shopping bag, wishlist, and session intact across visits.
 
 **5. Contact for Privacy Requests**
-To access, correct, or delete your account information, write to us at **concierge@arihantgifts.com**.`,
+To access, correct, or delete your account information, write to us at **arihantjwels@gmail.com**.`,
 
   shipping: `### Shipping & Delivery Policy — Arihant
 
@@ -93,7 +95,7 @@ Tick *"Hide price on packing slip"* at checkout when shipping directly to a love
 Because gifting is time-sensitive and deeply personal, we take extraordinary care with quality checks.
 
 **Damaged or Incorrect Items**
-If any item arrives damaged in transit or differs from your order, please share an unboxing photo or short video within **48 hours of delivery** via email at **concierge@arihantgifts.com** or WhatsApp. We will dispatch a complimentary replacement or arrange a pickup right away.
+If any item arrives damaged in transit or differs from your order, please share an unboxing photo or short video within **48 hours of delivery** via email at **arihantjwels@gmail.com** or WhatsApp at **+91 93734 99993**. We will dispatch a complimentary replacement or arrange a pickup right away.
 
 **Personalized & Perishable Gifts**
 Due to their bespoke nature, custom-engraved, monogrammed, photo-printed, and gourmet perishable items (chocolates, teas, artisanal foods) are non-returnable unless damaged or defective on arrival.
@@ -111,7 +113,7 @@ Unused, unpersonalized gift sets in their original unopened Arihant presentation
 - **Online Payments (Razorpay / UPI / Cards)**: Approved refunds are initiated within 2 business days and reflect in your original payment method within **5–7 business days**.
 - **Cash on Delivery (COD)**: Approved refunds are transferred via NEFT/IMPS or UPI within **3–5 business days** after bank details confirmation.
 
-For urgent assistance, contact **concierge@arihantgifts.com**.`,
+For urgent assistance, contact **arihantjwels@gmail.com** or call **+91 93734 99993**.`,
 
   terms: `### Terms & Conditions — Arihant
 
@@ -121,7 +123,7 @@ Welcome to **Arihant**. By accessing or purchasing from our website, you agree t
 2. **Pricing & GST**: All prices displayed on the storefront are in Indian Rupees (INR) and inclusive of applicable GST unless noted otherwise.
 3. **Personalization Accuracy**: Customers are responsible for reviewing spelling, dates, and gift notes before confirming their order. Our studio engraves and prints inscriptions exactly as submitted.
 4. **Intellectual Property**: All brand marks, photography, packaging designs, and copy remain the exclusive property of Arihant.
-5. **Governing Law**: These terms are governed by the laws of India, with jurisdiction in Pune, Maharashtra.`,
+5. **Governing Law**: These terms are governed by the laws of India, with jurisdiction in Nashik, Maharashtra.`,
 };
 
 export const seedDatabase = async ({ silent = false } = {}) => {
@@ -138,20 +140,25 @@ export const seedDatabase = async ({ silent = false } = {}) => {
     { key: 'site_settings' },
     {
       key: 'site_settings',
-      storeName: 'Arihant',
-      tagline: 'Curated Luxury Gifting & Personalized Keepsakes',
-      email: 'concierge@arihantgifts.com',
-      phone: '+91 98200 12345',
-      whatsappNumber: '919820012345',
-      address: '14 Heritage Arcade, MG Road, Pune, Maharashtra 411001, India',
-      gstNumber: '27AABCA1234F1Z5',
+      storeName: 'Arihant Jewellers Antiques And Metal Art',
+      tagline: 'Antique Metal Art, Home Decor & Custom Jewellery',
+      email: 'arihantjwels@gmail.com',
+      phone: '+91 93734 99993',
+      whatsappNumber: '919373499993',
+      address: 'Shop No. 1, Riddhi Park, Rajeev Gandhi Bhavan, Sharanpur Rd, Signal, Nashik, Maharashtra 422002',
+      gstNumber: '',
+      businessHours: 'Open Daily · Closes 9:00 PM',
+      socialLinks: {
+        instagram: 'https://www.instagram.com/arihantjwels/',
+        facebook: 'https://www.facebook.com/arihant.jwels/',
+      },
       policies,
     },
     { upsert: true, new: true }
   );
 
   // 2. Users (Admin + Demo Customer)
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@arihantgifts.com').toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@arihantjwels.com').toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'ChangeMe@Arihant2026';
   const adminHash = await bcrypt.hash(adminPassword, 12);
   const customerHash = await bcrypt.hash('Customer@123', 12);
@@ -162,12 +169,12 @@ export const seedDatabase = async ({ silent = false } = {}) => {
       email: adminEmail,
       passwordHash: adminHash,
       role: 'admin',
-      phone: '+91 98200 12345',
+      phone: '+91 93734 99993',
       authProvider: 'local',
     },
     {
-      name: 'Meera Kulkarni',
-      email: 'meera@example.com',
+      name: 'Priya Sharma',
+      email: 'priya@example.com',
       passwordHash: customerHash,
       role: 'customer',
       phone: '+91 98765 43210',
@@ -175,19 +182,19 @@ export const seedDatabase = async ({ silent = false } = {}) => {
       savedAddresses: [
         {
           label: 'Home',
-          fullName: 'Meera Kulkarni',
+          fullName: 'Priya Sharma',
           phone: '+91 98765 43210',
-          addressLine1: '402 Gulmohar Residency, Koregaon Park',
-          city: 'Pune',
+          addressLine1: 'Plot 15, Sai Nagar, College Road',
+          city: 'Nashik',
           state: 'Maharashtra',
-          pincode: '411001',
+          pincode: '422005',
           isDefault: true,
         },
       ],
     },
     {
-      name: 'Rohan Malhotra',
-      email: 'rohan@example.com',
+      name: 'Rahul Deshmukh',
+      email: 'rahul@example.com',
       passwordHash: customerHash,
       role: 'customer',
       phone: '+91 98111 22334',
@@ -195,7 +202,7 @@ export const seedDatabase = async ({ silent = false } = {}) => {
     },
   ]);
 
-  const demoCustomer = await User.findOne({ email: 'meera@example.com' });
+  const demoCustomer = await User.findOne({ email: 'priya@example.com' });
 
   // 3. Categories (all 10 suggested gifting categories)
   const categoryDefs = [

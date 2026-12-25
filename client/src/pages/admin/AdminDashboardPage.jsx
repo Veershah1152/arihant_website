@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../context/AppContext';
 import BrandLogo from '../../components/BrandLogo';
 import AdminOverview from './AdminOverview';
+import AdminTraffic from './AdminTraffic';
 import AdminProducts from './AdminProducts';
 import AdminCategories from './AdminCategories';
 import AdminOrders from './AdminOrders';
@@ -34,6 +35,7 @@ import AdminSettings from './AdminSettings';
 
 const NAV = [
   { id: 'overview', label: 'Analytics Overview', icon: LayoutDashboard },
+  { id: 'traffic', label: 'Website Traffic', icon: Users },
   { id: 'orders', label: 'Orders & Invoices', icon: ShoppingBag },
   { id: 'payments', label: 'Payment Verification', icon: QrCode },
   { id: 'products', label: 'Products & Stock', icon: Package },
@@ -71,6 +73,7 @@ export default function AdminDashboardPage() {
 
   const renderSection = () => {
     switch (section) {
+      case 'traffic': return <AdminTraffic />;
       case 'orders': return <AdminOrders />;
       case 'payments': return <AdminPayments />;
       case 'products': return <AdminProducts />;
